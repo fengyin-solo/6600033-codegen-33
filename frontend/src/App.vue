@@ -63,6 +63,41 @@
             <div class="bg-slate-900 rounded p-2 text-center"><div class="text-xs text-slate-500 mb-1">显著性</div><div class="text-xs font-bold" :class="store.testResult.significant ? 'text-red-400' : 'text-green-400'">{{ store.testResult.significant ? '显著(p<0.05)' : '不显著' }}</div></div>
           </div>
         </div>
+
+        <div v-if="store.conclusion.simulation || store.conclusion.hypothesis" class="bg-slate-800 rounded-lg p-4 border border-slate-700">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-400">📝 文本结论</h3>
+            <div class="flex rounded overflow-hidden border border-slate-600 text-xs">
+              <button @click="store.setAudience('business')" :class="['px-3 py-1 font-medium transition-colors', store.audience === 'business' ? 'bg-cyan-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600']">业务视角</button>
+              <button @click="store.setAudience('expert')" :class="['px-3 py-1 font-medium transition-colors', store.audience === 'expert' ? 'bg-cyan-600 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600']">专家视角</button>
+            </div>
+          </div>
+          <div class="space-y-4">
+            <div v-if="store.conclusion.simulation" class="bg-slate-900 rounded p-3 border border-slate-700">
+              <h4 class="text-sm font-bold text-cyan-400 mb-2">{{ store.conclusion.simulation.title }}</h4>
+              <p class="text-sm text-slate-200 mb-2">{{ store.conclusion.simulation.summary }}</p>
+              <ul class="text-xs text-slate-400 space-y-1 mb-3 pl-4 list-disc">
+                <li v-for="(d, i) in store.conclusion.simulation.details" :key="i">{{ d }}</li>
+              </ul>
+              <div class="text-xs text-slate-500 border-t border-slate-700 pt-2">
+                <span class="text-slate-400 font-medium">解读：</span>{{ store.conclusion.simulation.interpretation }}
+              </div>
+            </div>
+            <div v-if="store.conclusion.hypothesis" class="bg-slate-900 rounded p-3 border border-slate-700">
+              <h4 class="text-sm font-bold" :class="store.conclusion.hypothesis.summary.includes('显著') || store.conclusion.hypothesis.summary.includes('差别') ? 'text-orange-400' : 'text-green-400'">{{ store.conclusion.hypothesis.title }}</h4>
+              <p class="text-sm text-slate-200 mb-2 font-medium">{{ store.conclusion.hypothesis.summary }}</p>
+              <ul class="text-xs text-slate-400 space-y-1 mb-3 pl-4 list-disc">
+                <li v-for="(d, i) in store.conclusion.hypothesis.details" :key="i">{{ d }}</li>
+              </ul>
+              <div class="text-xs text-slate-500 border-t border-slate-700 pt-2 mb-2">
+                <span class="text-slate-400 font-medium">解读：</span>{{ store.conclusion.hypothesis.interpretation }}
+              </div>
+              <div class="text-xs text-slate-500">
+                <span class="text-cyan-400 font-medium">建议：</span>{{ store.conclusion.hypothesis.recommendation }}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

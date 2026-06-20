@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { generateConclusion, type AudienceType, type ConclusionData } from '../utils/conclusionGenerator'
 
 export interface MCScenario {
   id: string
@@ -112,6 +113,7 @@ export const useMCStore = defineStore('mc', () => {
   const result = ref<MCResult | null>(null)
   const testResult = ref<HypTestResult | null>(null)
   const isRunning = ref(false)
+  const audience = ref<AudienceType>('business')
 
   function runSimulation() {
     isRunning.value = true
@@ -148,5 +150,11 @@ export const useMCStore = defineStore('mc', () => {
     return { xAxis: Array.from({ length: bins }, (_, i) => Math.round((mn + i * bs) * 100) / 100), data: counts }
   })
 
-  return { currentScenario, iterations, result, testResult, isRunning, convergenceData, histogramData, runSimulation, runTest, setScenario }
+  const conclusion = computed<ConclusionData>(() => {
+    return generateConclusion(result.value, testResult.value, currentScenario.value, audience.value)
+  })
+
+  function setAudience(a: AudienceType) { audience.value = a }
+
+  return { currentScenario, iterations, result, testResult, isRunning, audience, conclusion, convergenceData, histogramData, runSimulation, runTest, setScenario, setAudience }
 })
